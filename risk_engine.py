@@ -131,3 +131,55 @@ if __name__ == "__main__":
         print(f"\n{name}: {result['level']} risk, score {result['score']}")
         for r in result["reasons"]:
             print("   -", r)
+
+
+# =====================================================================
+#  AI ADVICE: recommended decision + how to lower the risk
+# =====================================================================
+
+def recommend_action(supplier, result=None):
+    """Suggest a decision. The manager still makes the final call."""
+    result = result or assess_risk(supplier)
+    s = supplier or {}
+    missing = [label for field, label in MANDATORY_DOCS if not s.get(field)]
+    if missing:
+        return {"action": "Request Documents",
+                "why": f"Ask the supplier to submit: {', '.join(missing)}. Re-assess once received."}
+    if result["level"] == "Low":
+        return {"action": "Approve", "why": "Documents are complete and performance meets our standards."}
+    if result["level"] == "Medium":
+        return {"action": "Request Documents",
+                "why": "Approve only after an improvement plan or latest audit report is received."}
+    return {"action": "Reject",
+            "why": "Too many risk signals. Reject now, or review again after major improvements."}
+
+
+def improvement_tips(supplier):
+    """Concrete steps that would lower this supplier's risk score, with points saved."""
+    s = supplier or {}
+    tips = []
+    for field, label in MANDATORY_DOCS:
+        if not s.get(field):
+            tips.append(f"Submit {label} - removes the automatic High-risk flag")
+    complaints = int(_num(s.get("quality_complaints"), 0))
+    if complaints:
+        tips.append(f"Resolve quality complaints - each one closed saves 10 points (up to {min(30, complaints * 10)})")
+    delivery = _num(s.get("on_time_delivery_pct"), 100)
+    if delivery < 80:
+        tips.append(f"Raise on-time delivery from {delivery:.0f}% to 90%+ - saves 20 points")
+    elif delivery < 90:
+        tips.append(f"Raise on-time delivery from {delivery:.0f}% to 90%+ - saves 10 points")
+    rating = _num(s.get("quality_rating"), 5)
+    if rating < 3:
+        tips.append(f"Improve quality rating from {rating:.1f} to 4+ - saves 20 points")
+    elif rating < 4:
+        tips.append(f"Improve quality rating from {rating:.1f} to 4+ - saves 10 points")
+    financial = s.get("financial_stability") or "Average"
+    if financial != "Good":
+        tips.append(f"Strengthen finances from {financial} to Good - saves {20 if financial == 'Poor' else 10} points")
+    compliance = s.get("compliance_status") or "Partial"
+    if compliance != "Compliant":
+        tips.append(f"Become fully compliant - saves {25 if compliance == 'Non-compliant' else 10} points")
+    if not tips:
+        tips.append("No changes needed - this supplier already meets every standard")
+    return tips
