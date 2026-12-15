@@ -2,7 +2,7 @@
 
 **Team Syntax Terrorists** · Mariam · Monali · Ritika
 
-🔗 **Live app:** _add the Streamlit link here_
+🔗 **Live app:** https://syntax-terrorists-neural-grid.streamlit.app/
 🔑 **Demo logins:** `manager` / `manager123` (Procurement Manager) · `admin` / `admin123` (Administrator)
 
 ---
