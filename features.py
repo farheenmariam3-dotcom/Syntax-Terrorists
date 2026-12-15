@@ -240,7 +240,14 @@ def excel_upload_page():
         "Score": st.column_config.ProgressColumn("Risk score", min_value=0, max_value=100, format="%d")})
 
     if st.button(f"✅ Import all {len(rows)} suppliers", type="primary"):
+        high = 0
         for d in rows:
-            db.add_supplier(d)
+            new_id = db.add_supplier(d)
+            high += db.get_supplier(new_id)["risk_level"] == "High"
+        try:
+            import notify
+            notify.suppliers_imported(len(rows), high, st.session_state.get("user", {}).get("username", "someone"))
+        except ImportError:
+            pass
         st.success(f"Imported {len(rows)} suppliers. They are now on the Dashboard as Pending.")
         st.balloons()
